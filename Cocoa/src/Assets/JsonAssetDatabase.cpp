@@ -146,7 +146,7 @@ namespace Cocoa::Assets
 		if (it == m_fontRecords.end())
 		{
 			throw std::runtime_error(
-				"No Font records found with the fdont id:" +
+				"No Font records found with the font id:" +
 				id
 			);
 		}
