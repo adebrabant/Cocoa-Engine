@@ -1,0 +1,10 @@
+{
+  "roboto_regular": {
+    "path": "fonts/Roboto-Regular.ttf",
+    "pixelSize": 48
+  },
+  "roboto_black": {
+    "path": "fonts/Roboto-Black.ttf",
+    "pixelSize": 48
+  }
+}

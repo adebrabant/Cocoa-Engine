@@ -16,12 +16,14 @@ namespace Cocoa::Assets
 		[[nodiscard]] const ShaderRecord& GetShaderInfo(const std::string& id) const override;
 		[[nodiscard]] const MaterialRecord& GetMaterialInfo(const std::string& id) const override;
 		[[nodiscard]] const SpriteRecord& GetSpriteInfo(const std::string& id) const override;
+		[[nodiscard]] const FontRecord& GetFontInfo(const std::string& id) const override;
 
 	private:
 		void LoadTextureRecords();
 		void LoadShaderRecords();
 		void LoadMaterialRecords();
 		void LoadSpriteRecords();
+		void LoadFontRecords();
 
 	private:
 		const std::filesystem::path m_metadataPath;
@@ -29,5 +31,6 @@ namespace Cocoa::Assets
 		std::unordered_map<std::string, ShaderRecord> m_shaderRecords;
 		std::unordered_map<std::string, MaterialRecord> m_materialRecords;
 		std::unordered_map<std::string, SpriteRecord> m_spriteRecords;
+		std::unordered_map<std::string, FontRecord> m_fontRecords;
 	};
 }

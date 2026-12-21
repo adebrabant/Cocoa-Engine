@@ -152,4 +152,28 @@ namespace CocoaTests::Assets
 			std::runtime_error
 		);
 	}
+
+	TEST(JsonAssetDatabaseTests, GetFontInfo_ShouldReturnFontRecord_WhenGivenValidId)
+	{
+		const std::string name{"roboto_regular"};
+		const std::string expectedPath{ "fonts/Roboto-Regular.ttf" };
+		constexpr uint32_t expectedPixelSize{ 48 };
+		const auto sut = Cocoa::Assets::JsonAssetDatabase(testMetadataPath);
+
+		const auto& result = sut.GetFontInfo(name);
+
+		EXPECT_EQ(name, result.Id);
+		EXPECT_EQ(expectedPath, result.Path);
+		EXPECT_EQ(expectedPixelSize, result.PixelSize);
+	}
+
+	TEST(JsonAssetDatabaseTests, GetFontInfo_ShouldThrowError_WhenGivenInvalidId)
+	{
+		const auto sut = Cocoa::Assets::JsonAssetDatabase(testMetadataPath);
+
+		EXPECT_THROW(
+			auto record = sut.GetFontInfo("missing_font"),
+			std::runtime_error
+		);
+	}
 }
