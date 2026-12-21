@@ -42,6 +42,13 @@ namespace Cocoa::Assets
 		Math::Vector2f MaxPixel;
 	};
 
+	struct FontRecord
+	{
+		std::string Id;
+		std::string Path;
+		uint32_t PixelSize;
+	};
+
 	class AssetDatabase
 	{
 	public:
@@ -50,5 +57,6 @@ namespace Cocoa::Assets
 		[[nodiscard]] virtual const ShaderRecord& GetShaderInfo(const std::string& id) const = 0;
 		[[nodiscard]] virtual const MaterialRecord& GetMaterialInfo(const std::string& id) const = 0;
 		[[nodiscard]] virtual const SpriteRecord& GetSpriteInfo(const std::string& id) const = 0;
+		[[nodiscard]] virtual const  FontRecord& GetFontInfo(const std::string& id) const = 0;
 	};
 }

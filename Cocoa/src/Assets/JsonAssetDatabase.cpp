@@ -17,13 +17,15 @@ namespace Cocoa::Assets
 		m_textureRecords(),
 		m_shaderRecords(),
 		m_materialRecords(),
-		m_spriteRecords()
+		m_spriteRecords(),
+		m_fontRecords()
 	{
-		std::array<std::exception_ptr, 4> errors;
+		std::array<std::exception_ptr, 5> errors;
 		std::thread textureWorker;
 		std::thread shaderWorker;
 		std::thread materialWorker;
 		std::thread spriteWorker;
+		std::thread fontWorker;
 
 		try
 		{
@@ -46,6 +48,11 @@ namespace Cocoa::Assets
 				[this]{LoadSpriteRecords();},
 				errors[3]
 			);
+
+			fontWorker = StartThread(
+				[this]{LoadFontRecords();},
+				errors[4]
+			);
 		}
 		catch (...)
 		{
@@ -53,6 +60,7 @@ namespace Cocoa::Assets
 			SafeJoin(shaderWorker);
 			SafeJoin(materialWorker);
 			SafeJoin(spriteWorker);
+			SafeJoin(fontWorker);
 			throw;
 		}
 
@@ -60,6 +68,7 @@ namespace Cocoa::Assets
 		SafeJoin(shaderWorker);
 		SafeJoin(materialWorker);
 		SafeJoin(spriteWorker);
+		SafeJoin(fontWorker);
 
 		for (const std::exception_ptr& error : errors)
 		{
@@ -123,6 +132,21 @@ namespace Cocoa::Assets
 		{
 			throw std::runtime_error(
 				"No Sprite records found with the sprite id:" +
+				id
+			);
+		}
+
+		return it->second;
+	}
+
+	const FontRecord& JsonAssetDatabase::GetFontInfo(const std::string& id) const
+	{
+		const auto it = m_fontRecords.find(id);
+
+		if (it == m_fontRecords.end())
+		{
+			throw std::runtime_error(
+				"No Font records found with the fdont id:" +
 				id
 			);
 		}
@@ -252,6 +276,32 @@ namespace Cocoa::Assets
 			};
 
 			m_spriteRecords[id] = record;
+		}
+	}
+
+	void JsonAssetDatabase::LoadFontRecords()
+	{
+		const auto fontsPath = m_metadataPath / "fonts.json";
+		std::ifstream file(fontsPath);
+		if (!file)
+		{
+			throw std::runtime_error("Failed to open fonts metadata file: " +
+				fontsPath.string()
+			);
+		}
+
+		nlohmann::json data = nlohmann::json::parse(file);
+
+		for (const auto& [id, fontJson] : data.items())
+		{
+			FontRecord record
+			{
+				.Id = id,
+				.Path = fontJson.at("path").get<std::string>(),
+				.PixelSize = fontJson.at("pixelSize").get<uint32_t>()
+			};
+
+			m_fontRecords[id] = record;
 		}
 	}
 }
