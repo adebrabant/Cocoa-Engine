@@ -1,6 +1,7 @@
 find_package(glfw3 3.4 REQUIRED)
 find_package(GLEW REQUIRED)
 find_package(Threads REQUIRED)
+find_package(Freetype REQUIRED)
 
 set(COCOA_PUBLIC_HEADERS
     include/Core/Application.hpp
@@ -50,6 +51,7 @@ set(COCOA_PUBLIC_HEADERS
     include/Assets/ResourceLoader.hpp
     include/Assets/AssetSource.hpp
     include/Assets/FilesystemAssetSource.hpp
+    include/Assets/Font.hpp
 
     include/Math/Vector2f.hpp
     include/Math/Vector3f.hpp
@@ -190,6 +192,7 @@ target_include_directories(${COCOA_TARGET_NAME}
 target_link_libraries(${COCOA_TARGET_NAME} PRIVATE
     glfw
     GLEW::GLEW
+    Freetype::Freetype
 )
 
 target_link_libraries(${COCOA_TARGET_NAME} PUBLIC
