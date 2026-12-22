@@ -165,6 +165,7 @@ namespace Cocoa::Assets
 		error = FT_Set_Pixel_Sizes(face, 0, pixelSize);
 		if (error)
 		{
+			FT_Done_Face(face);
 			throw std::runtime_error("Failed to set Pixel Size: " +
 				std::to_string(pixelSize)
 			);
@@ -184,7 +185,7 @@ namespace Cocoa::Assets
 			 	.Height = face->glyph->bitmap.rows,
 			 	.HorizontalBearing = face->glyph->bitmap_left,
 			 	.VerticalBearing = face->glyph->bitmap_top,
-			 	// Convert FreeType's 26.6 fixed-point advance to pixels, preserving fractional precision.
+			 	// convert FreeType's 26.6 fixed-point advance to pixels, preserving fractional precision
 			 	.HorizontalCursorAdvancement = static_cast<float>(face->glyph->advance.x)/64.0f,
 			};
 
@@ -192,7 +193,26 @@ namespace Cocoa::Assets
 			if (size > 0)
 			{
 				newGlyph.Data.resize(size);
-				std::memcpy(newGlyph.Data.data(), face->glyph->bitmap.buffer, size);
+				if (face->glyph->bitmap.width != face->glyph->bitmap.pitch)
+				{
+					for (auto i = 0; i < face->glyph->bitmap.rows; ++i)
+					{
+						// calculate the destination row offset without padding
+						const auto destinationOffset = i * face->glyph->bitmap.width;
+						// calculate the source row offset accounting for padding
+						const auto srcOffset = i * face->glyph->bitmap.pitch;
+						// copy the glyph row into tightly packed memory, excluding padding bytes
+						std::memcpy(
+							newGlyph.Data.data() + destinationOffset,
+							face->glyph->bitmap.buffer + srcOffset,
+							face->glyph->bitmap.width
+						);
+					}
+				}
+				else
+				{
+					std::memcpy(newGlyph.Data.data(), face->glyph->bitmap.buffer, size);
+				}
 			}
 
 			font.Glyphs[c] = newGlyph;
