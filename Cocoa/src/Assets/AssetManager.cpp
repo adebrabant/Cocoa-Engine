@@ -6,6 +6,7 @@ namespace Cocoa::Assets
 	AssetManager::AssetManager() :
 		m_assetLoader(),
 		m_images(),
+		m_fonts(),
 		m_shaderSources()
 	{
 
@@ -15,7 +16,7 @@ namespace Cocoa::Assets
 		const std::string& assetId,
 		const std::vector<std::byte>& assetBytes)
 	{
-		if (auto it = m_images.find(assetId); it != m_images.end())
+		if (const auto it = m_images.find(assetId); it != m_images.end())
 		{
 			return it->second;
 		}
@@ -27,12 +28,29 @@ namespace Cocoa::Assets
 		return it->second;
 	}
 
+	const Font& AssetManager::LoadFont(
+		const std::string& fontId,
+		const std::vector<std::byte>& fontBytes,
+		const uint32_t pixelSize)
+	{
+		if (const auto it = m_fonts.find(fontId); it != m_fonts.end())
+		{
+			return it->second;
+		}
+
+		Font newFont = m_assetLoader.LoadFont(fontBytes, pixelSize);
+
+		auto [it, inserted] = m_fonts.emplace(fontId, std::move(newFont));
+
+		return it->second;
+	}
+
 	const ShaderSource& AssetManager::LoadShader(
 		const std::string& shaderId, 
 		const std::vector<std::byte>& vertexBytes,
 		const std::vector<std::byte>& fragmentBytes)
 	{
-		if (auto it = m_shaderSources.find(shaderId); it != m_shaderSources.end())
+		if (const auto it = m_shaderSources.find(shaderId); it != m_shaderSources.end())
 		{
 			return it->second;
 		}

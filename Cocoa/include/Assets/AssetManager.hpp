@@ -2,6 +2,7 @@
 
 #include "Assets/AssetLoader.hpp"
 #include "Assets/Image.hpp"
+#include "Assets/Font.hpp"
 #include "Assets/ShaderSource.hpp"
 
 #include <string>
@@ -23,6 +24,12 @@ namespace Cocoa::Assets
 			const std::vector<std::byte>& assetBytes
 		);
 
+		const Font& LoadFont(
+			const std::string& fontId,
+			const std::vector<std::byte>& fontBytes,
+			uint32_t pixelSize
+		);
+
 		const ShaderSource& LoadShader(
 			const std::string& shaderId,
 			const std::vector<std::byte>& vertexBytes,
@@ -32,6 +39,7 @@ namespace Cocoa::Assets
 	private:
 		AssetLoader m_assetLoader;
 		std::unordered_map<std::string, Image> m_images;
+		std::unordered_map<std::string, Font> m_fonts;
 		std::unordered_map<std::string, ShaderSource> m_shaderSources;
 	};
 }

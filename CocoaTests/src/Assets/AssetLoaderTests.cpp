@@ -1,5 +1,6 @@
 #include <Assets/AssetLoader.hpp>
 #include <Assets/Image.hpp>
+#include <Assets/Font.hpp>
 #include "Helpers/TestFileReader.hpp"
 
 #include <gtest/gtest.h>
@@ -163,5 +164,23 @@ namespace CocoaTests::Assets
         const Cocoa::Assets::Image result = sut.LoadImage(bytes);
 
         EXPECT_EQ(result.Channels, 4);
+    }
+
+    TEST(AssetLoaderTests, LoadFont_ShouldReturnFont_WhenGivenBytesAndPixelSize)
+    {
+        const Cocoa::Assets::AssetLoader sut;
+        const std::vector<std::byte> bytes = Helpers::ReadFileBytes(
+            "TestData/Resources/Fonts/Roboto-Regular.ttf");
+
+        const Cocoa::Assets::Font result = sut.LoadFont(bytes, 48);
+        const Cocoa::Assets::Glyph glyphResult = result.Glyphs.at('g');
+
+        EXPECT_EQ(128, result.Glyphs.size());
+        EXPECT_EQ(22, glyphResult.Width);
+        EXPECT_EQ(36, glyphResult.Height);
+        EXPECT_EQ(792, glyphResult.Data.size());
+        EXPECT_EQ(2, glyphResult.HorizontalBearing);
+        EXPECT_EQ(26, glyphResult.VerticalBearing);
+        EXPECT_EQ(27.0f, glyphResult.HorizontalCursorAdvancement);
     }
 }

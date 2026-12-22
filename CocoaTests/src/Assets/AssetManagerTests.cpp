@@ -1,6 +1,7 @@
 #include <Assets/AssetManager.hpp>
 #include <Assets/ShaderSource.hpp>
 #include <Assets/Image.hpp>
+#include <Assets/Font.hpp>
 #include "Helpers/TestFileReader.hpp"
 
 #include <gtest/gtest.h>
@@ -91,6 +92,41 @@ namespace CocoaTests::Assets
 
 		const Cocoa::Assets::ShaderSource& result1 = sut.LoadShader("test-id", vertexBytes, fragmentBytes);
 		const Cocoa::Assets::ShaderSource& result2 = sut.LoadShader("some-id", vertexBytes, fragmentBytes);
+
+		EXPECT_NE(&result1, &result2);
+	}
+
+	TEST(AssetManagerTests, LoadFont_ShouldReturnFont_WhenProvidingFontId)
+	{
+		Cocoa::Assets::AssetManager sut;
+		const std::filesystem::path path = "TestData/Resources/Fonts/Roboto-Regular.ttf";
+		const std::vector<std::byte> bytes = Helpers::ReadFileBytes(path);
+
+		const Cocoa::Assets::Font& result = sut.LoadFont("roboto_regular_48", bytes, 48);
+
+		EXPECT_EQ(128, result.Glyphs.size());
+	}
+
+	TEST(AssetManagerTests, LoadFont_ShouldReturnSameFont_WhenProvidingDuplicateFontId)
+	{
+		Cocoa::Assets::AssetManager sut;
+		const std::filesystem::path path = "TestData/Resources/Fonts/Roboto-Regular.ttf";
+		const std::vector<std::byte> bytes = Helpers::ReadFileBytes(path);
+
+		const Cocoa::Assets::Font& result1 = sut.LoadFont("roboto_regular_48", bytes, 48);
+		const Cocoa::Assets::Font& result2 = sut.LoadFont("roboto_regular_48", bytes, 48);
+
+		EXPECT_EQ(&result1, &result2);
+	}
+
+	TEST(AssetManagerTests, LoadFont_ShouldReturnDifferentFont_WhenProvidingNewFontId)
+	{
+		Cocoa::Assets::AssetManager sut;
+		const std::filesystem::path path = "TestData/Resources/Fonts/Roboto-Regular.ttf";
+		const std::vector<std::byte> bytes = Helpers::ReadFileBytes(path);
+
+		const Cocoa::Assets::Font& result1 = sut.LoadFont("roboto_regular_48", bytes, 48);
+		const Cocoa::Assets::Font& result2 = sut.LoadFont("roboto_regular_24", bytes, 24);
 
 		EXPECT_NE(&result1, &result2);
 	}
