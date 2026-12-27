@@ -155,8 +155,8 @@ namespace CocoaTests::Assets
 
 	TEST(JsonAssetDatabaseTests, GetFontInfo_ShouldReturnFontRecord_WhenGivenValidId)
 	{
-		const std::string name{"roboto_regular"};
-		const std::string expectedPath{ "fonts/Roboto-Regular.ttf" };
+		const std::string name{"roboto_regular_48"};
+		const std::string expectedPath{ "Fonts/Roboto-Regular.ttf" };
 		constexpr uint32_t expectedPixelSize{ 48 };
 		const auto sut = Cocoa::Assets::JsonAssetDatabase(testMetadataPath);
 

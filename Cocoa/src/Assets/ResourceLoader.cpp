@@ -6,6 +6,7 @@
 #include "Graphics/TextureManager.hpp"
 #include "Graphics/MaterialManager.hpp"
 #include "Graphics/SpriteManager.hpp"
+#include "Graphics/FontAtlasManager.hpp"
 #include "Graphics/GraphicsHandles.hpp"
 #include "Graphics/TextureSpec.hpp"
 #include "Graphics/Texture2D.hpp"
@@ -13,6 +14,7 @@
 
 #include <cstdint>
 #include <vector>
+#include <unordered_map>
 
 namespace Cocoa::Assets
 {
@@ -23,7 +25,8 @@ namespace Cocoa::Assets
 		Graphics::TextureManager& textureManager, 
 		Graphics::ShaderManager& shaderManager, 
 		Graphics::MaterialManager& materialManager,
-		Graphics::SpriteManager& spriteManager
+		Graphics::SpriteManager& spriteManager,
+		Graphics::FontAtlasManager& fontAtlasManager
 	) :
 		m_assetDatabase(assetDatabase),
 		m_assetSource(assetSource),
@@ -31,7 +34,8 @@ namespace Cocoa::Assets
 		m_textureManager(textureManager),
 		m_shaderManager(shaderManager),
 		m_materialManager(materialManager),
-		m_spriteManager(spriteManager)
+		m_spriteManager(spriteManager),
+		m_fontAtlasManager(fontAtlasManager)
 	{
 
 	}
@@ -113,5 +117,53 @@ namespace Cocoa::Assets
 			record.MaxPixel,
 			textureSize
 		);
+	}
+
+	Graphics::FontHandle ResourceLoader::LoadFont(const std::string& fontId) const
+	{
+		const FontRecord& record = m_assetDatabase.GetFontInfo(fontId);
+
+		if (Graphics::FontHandle handle; m_fontAtlasManager.TryGetHandle(record.Id, handle))
+			return handle;
+
+		const Font font = m_assetManager.LoadFont(
+			record.Id,
+			m_assetSource.ReadBytes(record.Path),
+			record.PixelSize
+		);
+
+		std::unordered_map<unsigned char, Graphics::Character> characters;
+		for (const auto& [charId, glyph] : font.Glyphs)
+		{
+			const Graphics::TextureSpec spec
+			{
+				.Id = record.Id + "_" + std::to_string(charId),
+				.Width = glyph.Width,
+				.Height = glyph.Height,
+				.Format = Graphics::TextureFormat::R,
+				.MinFilter = Graphics::TextureFilter::Linear,
+				.MagFilter = Graphics::TextureFilter::Linear,
+				.WrapS = Graphics::TextureWrap::ClampToEdge,
+				.WrapT = Graphics::TextureWrap::ClampToEdge,
+				.GenerateMipmaps = false
+			};
+
+			const auto textureHandle = glyph.Data.empty() ? Graphics::TextureHandle{.Id = 0} :
+				m_textureManager.Load(spec, glyph.Data.data());
+
+			Graphics::Character character
+			{
+				.Texture = textureHandle,
+				.Width = glyph.Width,
+				.Height = glyph.Height,
+				.HorizontalBearing = glyph.HorizontalBearing,
+				.VerticalBearing = glyph.VerticalBearing,
+				.HorizontalCursorAdvancement = glyph.HorizontalCursorAdvancement
+			};
+
+			characters.emplace(charId, character);
+		}
+
+		return m_fontAtlasManager.Load(record.Id, characters);
 	}
 }

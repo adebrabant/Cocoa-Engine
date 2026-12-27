@@ -40,6 +40,8 @@ set(COCOA_PUBLIC_HEADERS
     include/Graphics/Framebuffer.hpp
     include/Graphics/CircleBatch.hpp
     include/Graphics/LineBatch.hpp
+    include/Graphics/FontAtlas.hpp
+    include/Graphics/FontAtlasManager.hpp
 
     include/Assets/AssetManager.hpp
     include/Assets/AssetLoader.hpp
@@ -126,6 +128,7 @@ set(COCOA_PRIVATE_SOURCES
     src/Graphics/QuadBatch.cpp
     src/Graphics/CircleBatch.cpp
     src/Graphics/LineBatch.cpp
+    src/Graphics/FontAtlasManager.cpp
 
     src/Assets/AssetManager.cpp
     src/Assets/AssetLoader.cpp

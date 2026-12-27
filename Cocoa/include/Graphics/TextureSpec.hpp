@@ -8,6 +8,7 @@ namespace Cocoa::Graphics
 	enum class TextureFormat
 	{
 		None = 0,
+		R,
 		RGB8,
 		RGBA8
 	};

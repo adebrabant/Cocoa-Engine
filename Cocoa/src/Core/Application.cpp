@@ -12,6 +12,7 @@
 #include "Graphics/TextureManager.hpp"
 #include "Graphics/MaterialManager.hpp"
 #include "Graphics/SpriteManager.hpp"
+#include "Graphics/FontAtlasManager.hpp"
 #include "Scenes/SceneManager.hpp"
 
 #include <string>
@@ -51,6 +52,7 @@ namespace Cocoa::Core
         Graphics::TextureManager textureManager(*m_graphicsDevice);
         Graphics::MaterialManager materialManager;
 		Graphics::SpriteManager spriteManager;
+		Graphics::FontAtlasManager fontAtlasManager;
 
         Assets::ResourceLoader resourceLoader(
             jsonAssetDatabase,
@@ -59,7 +61,8 @@ namespace Cocoa::Core
             textureManager,
             shaderManager,
             materialManager,
-            spriteManager
+            spriteManager,
+            fontAtlasManager
         );
 
         Graphics::Renderer2D renderer2d(

@@ -7,6 +7,7 @@
 #include <Graphics/MaterialManager.hpp>
 #include <Graphics/SpriteManager.hpp>
 #include <Graphics/GraphicsHandles.hpp>
+#include <Graphics/FontAtlasManager.hpp>
 #include "Stubs/Graphics/StubGraphicsDevice.hpp"
 
 #include <gtest/gtest.h>
@@ -28,6 +29,7 @@ namespace CocoaTests::Assets
 		Cocoa::Graphics::ShaderManager shaderManager(stubGraphicsDevice);
 		Cocoa::Graphics::MaterialManager materialManager;
 		Cocoa::Graphics::SpriteManager spriteManager;
+		Cocoa::Graphics::FontAtlasManager fontAtlasManger;
 		Cocoa::Assets::ResourceLoader sut(
 			jsonDatabase,
 			assetSource,
@@ -35,12 +37,13 @@ namespace CocoaTests::Assets
 			textureManager,
 			shaderManager,
 			materialManager,
-			spriteManager
+			spriteManager,
+			fontAtlasManger
 		);
 
 		Cocoa::Graphics::TextureHandle result = sut.LoadTexture("dummy_idle1");
 
-		EXPECT_EQ(result.Id, 1);
+		EXPECT_EQ(1, result.Id);
 	}
 
 	TEST(ResourceLoaderTests, LoadShader_ShouldReturnShaderHandle_WhenProvidingShaderId)
@@ -53,6 +56,7 @@ namespace CocoaTests::Assets
 		Cocoa::Graphics::ShaderManager shaderManager(stubGraphicsDevice);
 		Cocoa::Graphics::MaterialManager materialManager;
 		Cocoa::Graphics::SpriteManager spriteManager;
+		Cocoa::Graphics::FontAtlasManager fontAtlasManger;
 		Cocoa::Assets::ResourceLoader sut(
 			jsonDatabase,
 			assetSource,
@@ -60,12 +64,13 @@ namespace CocoaTests::Assets
 			textureManager,
 			shaderManager,
 			materialManager,
-			spriteManager
+			spriteManager,
+			fontAtlasManger
 		);
 
 		Cocoa::Graphics::ShaderHandle result = sut.LoadShader("dummy_shader");
 
-		EXPECT_EQ(result.Id, 1);
+		EXPECT_EQ(1, result.Id);
 	}
 
 	TEST(ResourceLoaderTests, LoadMaterial_ShouldReturnMaterialHandle_WhenProvidingMaterialId)
@@ -78,6 +83,7 @@ namespace CocoaTests::Assets
 		Cocoa::Graphics::ShaderManager shaderManager(stubGraphicsDevice);
 		Cocoa::Graphics::MaterialManager materialManager;
 		Cocoa::Graphics::SpriteManager spriteManager;
+		Cocoa::Graphics::FontAtlasManager fontAtlasManger;
 		Cocoa::Assets::ResourceLoader sut(
 			jsonDatabase,
 			assetSource,
@@ -85,12 +91,13 @@ namespace CocoaTests::Assets
 			textureManager,
 			shaderManager,
 			materialManager,
-			spriteManager
+			spriteManager,
+			fontAtlasManger
 		);
 
 		Cocoa::Graphics::MaterialHandle result = sut.LoadMaterial("dummy_material");
 
-		EXPECT_EQ(result.Id, 1);
+		EXPECT_EQ(1, result.Id);
 	}
 
 	TEST(ResourceLoaderTests, LoadSprite_ShouldReturnSpriteHandle_WhenProvidingSpriteId)
@@ -103,6 +110,7 @@ namespace CocoaTests::Assets
 		Cocoa::Graphics::ShaderManager shaderManager(stubGraphicsDevice);
 		Cocoa::Graphics::MaterialManager materialManager;
 		Cocoa::Graphics::SpriteManager spriteManager;
+		Cocoa::Graphics::FontAtlasManager fontAtlasManger;
 		Cocoa::Assets::ResourceLoader sut(
 			jsonDatabase,
 			assetSource,
@@ -110,11 +118,43 @@ namespace CocoaTests::Assets
 			textureManager,
 			shaderManager,
 			materialManager,
-			spriteManager
+			spriteManager,
+			fontAtlasManger
 		);
 
 		const Cocoa::Graphics::SpriteHandle result = sut.LoadSprite("dummy_sprite");
 
-		EXPECT_EQ(result.Id, 1);
+		EXPECT_EQ(1, result.Id);
+	}
+
+	TEST(ResourceLoaderTests, LoadFont_ShouldReturnFontHandle_WhenProvidingFontId)
+	{
+		Cocoa::Assets::JsonAssetDatabase jsonDatabase(testMetadataPath);
+		Cocoa::Assets::FilesystemAssetSource assetSource(testResourcePath);
+		Cocoa::Assets::AssetManager assetManager;
+		Stubs::StubGraphicsDevice stubGraphicsDevice;
+		Cocoa::Graphics::TextureManager textureManager(stubGraphicsDevice);
+		Cocoa::Graphics::ShaderManager shaderManager(stubGraphicsDevice);
+		Cocoa::Graphics::MaterialManager materialManager;
+		Cocoa::Graphics::SpriteManager spriteManager;
+		Cocoa::Graphics::FontAtlasManager fontAtlasManger;
+		Cocoa::Assets::ResourceLoader sut(
+			jsonDatabase,
+			assetSource,
+			assetManager,
+			textureManager,
+			shaderManager,
+			materialManager,
+			spriteManager,
+			fontAtlasManger
+		);
+
+		const Cocoa::Graphics::FontHandle result = sut.LoadFont("roboto_regular_48");
+		const Cocoa::Graphics::FontAtlas fontAtlasResult = fontAtlasManger.Get(result);
+
+		EXPECT_EQ(1, result.Id);
+		EXPECT_NE(0, fontAtlasResult.Characters.at('a').Texture.Id);
+		EXPECT_NE(0, fontAtlasResult.Characters.at('b').Texture.Id);
+		EXPECT_NE(fontAtlasResult.Characters.at('a').Texture.Id, fontAtlasResult.Characters.at('b').Texture.Id);
 	}
 }
