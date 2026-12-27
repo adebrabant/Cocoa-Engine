@@ -8,6 +8,7 @@
 #include <Graphics/TextureManager.hpp>
 #include <Graphics/MaterialManager.hpp>
 #include <Graphics/SpriteManager.hpp>
+#include <Graphics/FontAtlasManager.hpp>
 #include "Stubs/Graphics/StubGraphicsDevice.hpp"
 #include "Graphics/Viewport.hpp"
 
@@ -56,6 +57,7 @@ namespace CocoaTests::Scenes
 		Cocoa::Graphics::ShaderManager ShaderManager{ GraphicsDevice };
 		Cocoa::Graphics::MaterialManager MaterialManager;
 		Cocoa::Graphics::SpriteManager SpriteManager;
+		Cocoa::Graphics::FontAtlasManager FontAtlasManager;
 
 		Cocoa::Assets::ResourceLoader ResourceLoader{
 			JsonDatabase,
@@ -64,7 +66,8 @@ namespace CocoaTests::Scenes
 			TextureManager,
 			ShaderManager,
 			MaterialManager,
-			SpriteManager
+			SpriteManager,
+			FontAtlasManager
 		};
 	};
 

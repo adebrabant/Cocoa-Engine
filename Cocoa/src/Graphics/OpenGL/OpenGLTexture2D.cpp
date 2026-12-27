@@ -9,7 +9,7 @@
 
 namespace Cocoa::Graphics
 {
-	static GLenum ToWrap(TextureWrap wrap)
+	static GLenum ToWrap(const TextureWrap wrap)
 	{
 		switch (wrap)
 		{
@@ -22,7 +22,7 @@ namespace Cocoa::Graphics
 		}
 	}
 
-	static GLenum ToFilter(TextureFilter filter)
+	static GLenum ToFilter(const TextureFilter filter)
 	{
 		switch (filter)
 		{
@@ -43,7 +43,7 @@ namespace Cocoa::Graphics
 		}
 	}
 
-	static GLenum ToInternalFormat(TextureFormat format)
+	static GLint ToInternalFormat(const TextureFormat format)
 	{
 		switch (format)
 		{
@@ -53,12 +53,15 @@ namespace Cocoa::Graphics
 		case TextureFormat::RGBA8:
 			return GL_RGBA8;
 
+		case TextureFormat::R:
+			return GL_RED;
+
 		default:
 			throw std::runtime_error("Invalid texture internal format.");
 		}
 	}
 
-	static GLenum ToDataFormat(TextureFormat format)
+	static GLenum ToDataFormat(const TextureFormat format)
 	{
 		switch (format)
 		{
@@ -67,6 +70,9 @@ namespace Cocoa::Graphics
 
 		case TextureFormat::RGBA8:
 			return GL_RGBA;
+
+		case TextureFormat::R:
+			return GL_RED;
 
 		default:
 			throw std::runtime_error("Invalid texture data format.");
