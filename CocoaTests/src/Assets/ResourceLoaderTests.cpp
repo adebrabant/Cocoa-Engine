@@ -150,7 +150,11 @@ namespace CocoaTests::Assets
 		);
 
 		const Cocoa::Graphics::FontHandle result = sut.LoadFont("roboto_regular_48");
+		const Cocoa::Graphics::FontAtlas fontAtlasResult = fontAtlasManger.Get(result);
 
 		EXPECT_EQ(1, result.Id);
+		EXPECT_NE(0, fontAtlasResult.Characters.at('a').Texture.Id);
+		EXPECT_NE(0, fontAtlasResult.Characters.at('b').Texture.Id);
+		EXPECT_NE(fontAtlasResult.Characters.at('a').Texture.Id, fontAtlasResult.Characters.at('b').Texture.Id);
 	}
 }
