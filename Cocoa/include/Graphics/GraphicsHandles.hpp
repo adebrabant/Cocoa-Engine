@@ -23,4 +23,9 @@ namespace Cocoa::Graphics
 	{
 		uint32_t Id;
 	};
+
+	struct FontHandle
+	{
+		uint32_t Id;
+	};
 }

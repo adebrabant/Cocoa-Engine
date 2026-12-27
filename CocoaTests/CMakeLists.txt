@@ -47,6 +47,7 @@ set(COCOA_TEST_SOURCES
     src/Stubs/Graphics/StubVertexArray.cpp
     src/Stubs/Graphics/StubVertexBuffer.cpp
     src/Stubs/Graphics/StubIndexBuffer.cpp
+    src/Graphics/FontAtlasManagerTests.cpp
 
     src/Events/EventBusTests.cpp
 
