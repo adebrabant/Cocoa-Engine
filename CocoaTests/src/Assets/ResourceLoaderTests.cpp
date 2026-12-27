@@ -43,7 +43,7 @@ namespace CocoaTests::Assets
 
 		Cocoa::Graphics::TextureHandle result = sut.LoadTexture("dummy_idle1");
 
-		EXPECT_EQ(result.Id, 1);
+		EXPECT_EQ(1, result.Id);
 	}
 
 	TEST(ResourceLoaderTests, LoadShader_ShouldReturnShaderHandle_WhenProvidingShaderId)
@@ -70,7 +70,7 @@ namespace CocoaTests::Assets
 
 		Cocoa::Graphics::ShaderHandle result = sut.LoadShader("dummy_shader");
 
-		EXPECT_EQ(result.Id, 1);
+		EXPECT_EQ(1, result.Id);
 	}
 
 	TEST(ResourceLoaderTests, LoadMaterial_ShouldReturnMaterialHandle_WhenProvidingMaterialId)
@@ -97,7 +97,7 @@ namespace CocoaTests::Assets
 
 		Cocoa::Graphics::MaterialHandle result = sut.LoadMaterial("dummy_material");
 
-		EXPECT_EQ(result.Id, 1);
+		EXPECT_EQ(1, result.Id);
 	}
 
 	TEST(ResourceLoaderTests, LoadSprite_ShouldReturnSpriteHandle_WhenProvidingSpriteId)
@@ -124,7 +124,7 @@ namespace CocoaTests::Assets
 
 		const Cocoa::Graphics::SpriteHandle result = sut.LoadSprite("dummy_sprite");
 
-		EXPECT_EQ(result.Id, 1);
+		EXPECT_EQ(1, result.Id);
 	}
 
 	TEST(ResourceLoaderTests, LoadFont_ShouldReturnFontHandle_WhenProvidingFontId)
@@ -151,6 +151,6 @@ namespace CocoaTests::Assets
 
 		const Cocoa::Graphics::FontHandle result = sut.LoadFont("roboto_regular_48");
 
-		EXPECT_EQ(result.Id, 1);
+		EXPECT_EQ(1, result.Id);
 	}
 }
