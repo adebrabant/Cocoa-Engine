@@ -16,7 +16,9 @@ namespace Cocoa::Graphics
 	OpenGLGraphicsDevice::OpenGLGraphicsDevice() :
 		m_viewport(0, 0, 10, 10)
 	{
-
+		// Configure OpenGL to expect tightly packed pixel
+		// rows without alignment padding
+		glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 	}
 
 	OpenGLGraphicsDevice::~OpenGLGraphicsDevice() = default;

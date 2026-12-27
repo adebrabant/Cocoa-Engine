@@ -137,7 +137,7 @@ namespace Cocoa::Assets
 		{
 			const Graphics::TextureSpec spec
 			{
-				.Id = record.Id,
+				.Id = record.Id + "_" + std::to_string(charId),
 				.Width = glyph.Width,
 				.Height = glyph.Height,
 				.Format = Graphics::TextureFormat::R,
@@ -148,7 +148,9 @@ namespace Cocoa::Assets
 				.GenerateMipmaps = false
 			};
 
-			const auto textureHandle = m_textureManager.Load(spec, glyph.Data.data());
+			const auto textureHandle = glyph.Data.empty() ? Graphics::TextureHandle{.Id = 0} :
+				m_textureManager.Load(spec, glyph.Data.data());
+
 			Graphics::Character character
 			{
 				.Texture = textureHandle,
