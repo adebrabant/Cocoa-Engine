@@ -76,6 +76,11 @@ set(COCOA_PUBLIC_HEADERS
     include/Scenes/Components/CollisionComponent.hpp
     include/Scenes/Components/SpriteComponent.hpp
     include/Scenes/Components/QuadComponent.hpp
+    include/Scenes/Components/ProjectionComponent.hpp
+    include/Scenes/Components/ColorQuadComponent.hpp
+    include/Scenes/Components/CircleComponent.hpp
+    include/Scenes/Components/LineComponent.hpp
+    include/Scenes/Components/TextComponent.hpp
 
     include/Scenes/Systems/CameraSystem.hpp
     include/Scenes/Systems/MovementSystem.hpp
@@ -87,10 +92,7 @@ set(COCOA_PUBLIC_HEADERS
     include/Inputs/InputHandler.hpp
 
     include/Events/EventBus.hpp
-    include/Scenes/Components/ProjectionComponent.hpp
-    include/Scenes/Components/ColorQuadComponent.hpp
-    include/Scenes/Components/CircleComponent.hpp
-    include/Scenes/Components/LineComponent.hpp
+    include/Graphics/TextBatch.hpp
 )
 
 set(COCOA_PRIVATE_SOURCES
@@ -149,6 +151,7 @@ set(COCOA_PRIVATE_SOURCES
     src/Chronos/FrameClock.cpp
 
     src/Inputs/InputHandler.cpp
+    src/Graphics/TextBatch.cpp
 )
 
 set(COCOA_RESOURCES
@@ -159,6 +162,12 @@ set(COCOA_RESOURCES
 
     resources/shaders/sprite_default.vert
     resources/shaders/sprite_default.frag
+    resources/shaders/circle_default.frag
+    resources/shaders/circle_default.vert
+    resources/shaders/line_default.vert
+    resources/shaders/line_default.vert
+    resources/shaders/text_default.vert
+    resources/shaders/text_default.vert
 
     resources/textures/default-01.png
 )
