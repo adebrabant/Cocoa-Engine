@@ -4,6 +4,7 @@
 #include <Scenes/Components/SpriteComponent.hpp>
 #include <Scenes/Components/ColorQuadComponent.hpp>
 #include <Scenes/Components/ProjectionComponent.hpp>
+#include <Scenes/Components/TextComponent.hpp>
 #include <Scenes/Systems/CameraSystem.hpp>
 #include <Scenes/Systems/Render2DSystem.hpp>
 #include <Assets/ResourceLoader.hpp>
@@ -231,6 +232,31 @@ namespace Sandbox
 			{
 				.Material = lineDefaultMaterial,
 				.Color = { 1.0f, 0.0f, 1.0f, 1.0f },
+				.SortingLayer = Cocoa::Graphics::SortLayer::Foreground,
+				.SortingOrder = 0
+			}
+		);
+
+		const auto textDefaultMaterialHandle = loader.LoadMaterial("text_default_material");
+		const auto robotFontHandle = loader.LoadFont("roboto_regular_48");
+		const auto helloFontEntity = m_world.CreateEntity();
+		m_world.AddComponent(
+			helloFontEntity,
+			Cocoa::Scenes::TransformComponent
+			{
+				.Position = { -0.5f, -0.5f, 0.0f },
+				.Rotation =  { 0.0f, 0.0f, 0.0f },
+				.Scale = { 0.002f, 0.002f, 1.0f }
+			}
+		);
+		m_world.AddComponent(
+			helloFontEntity,
+			Cocoa::Scenes::TextComponent
+			{
+				.Font = robotFontHandle,
+				.Material = textDefaultMaterialHandle,
+				.Text = "Hello text on a screen!",
+				.Color = { 0.0f, 1.0f, 0.0f, 1.0f},
 				.SortingLayer = Cocoa::Graphics::SortLayer::Foreground,
 				.SortingOrder = 0
 			}
