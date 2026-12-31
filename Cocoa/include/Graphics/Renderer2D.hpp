@@ -1,14 +1,18 @@
 #pragma once
 
+#include "Math/Vector2f.hpp"
+#include "Math/Vector4f.hpp"
 #include "Math/Matrix4f.hpp"
 #include "Graphics/QuadBatch.hpp"
 #include "Graphics/CircleBatch.hpp"
 #include "Graphics/LineBatch.hpp"
+#include "Graphics/TextBatch.hpp"
 #include "Graphics/SortLayer.hpp"
 #include "Graphics/GraphicsHandles.hpp"
 #include "Graphics/RenderStatistics.hpp"
 #include "Graphics/Viewport.hpp"
 
+#include <string>
 #include <variant>
 
 namespace Cocoa::Graphics
@@ -18,6 +22,7 @@ namespace Cocoa::Graphics
 	class TextureManager;
 	class MaterialManager;
 	class SpriteManager;
+	class FontAtlasManager;
 
 	class Renderer2D
 	{
@@ -27,7 +32,8 @@ namespace Cocoa::Graphics
 			ShaderManager& shaderManager, 
 			TextureManager& textureManager, 
 			MaterialManager& materialManager,
-			SpriteManager& spriteManager
+			SpriteManager& spriteManager,
+			FontAtlasManager& fontAtlasManager
 		);
 		~Renderer2D();
 
@@ -77,6 +83,15 @@ namespace Cocoa::Graphics
 			SortLayer sortingLayer,
 			int sortingOrder
 		);
+		void DrawText(
+			FontHandle fontHandle,
+			MaterialHandle materialHandle,
+			const std::string& text,
+			const Math::Matrix4f& modelMatrix,
+			const Math::Vector4f& color,
+			SortLayer sortingLayer,
+			int sortingOrder
+		);
 		void EndDraw();
 
 		[[nodiscard]] const RenderStatistics& GetRenderStatistics() const { return m_renderStatistics; }
@@ -87,7 +102,8 @@ namespace Cocoa::Graphics
 		{
 			Quad,
 			Circle,
-			Line
+			Line,
+			Text
 		};
 		struct QuadDrawSubmission
 		{
@@ -129,6 +145,14 @@ namespace Cocoa::Graphics
 			float Thickness{};
 			float Fade{};
 		};
+		struct TextDrawSubmission
+		{
+			FontHandle Font{};
+			MaterialHandle Material{};
+			std::string Text{};
+			Math::Matrix4f ModelMatrix{};
+			Math::Vector4f Color{};
+		};
 		struct DrawSubmission
 		{
 			SortLayer SortingLayer{};
@@ -139,7 +163,8 @@ namespace Cocoa::Graphics
 				SpriteDrawSubmission,
 				ColorQuadDrawSubmission,
 				CircleDrawSubmission,
-				LineDrawSubmission> Data;
+				LineDrawSubmission,
+				TextDrawSubmission> Data;
 		};
 	
 	private:
@@ -149,6 +174,7 @@ namespace Cocoa::Graphics
 		QuadBatch m_quadBatch;
 		CircleBatch m_circleBatch;
 		LineBatch m_lineBatch;
+		TextBatch m_textBatch;
 		Math::Matrix4f m_viewProjectionMatrix;
 	};
 }
