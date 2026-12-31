@@ -70,7 +70,8 @@ namespace Cocoa::Core
             shaderManager,
             textureManager, 
             materialManager,
-            spriteManager
+            spriteManager,
+            fontAtlasManager
         );
 
         Scenes::SceneManager sceneManager(resourceLoader);

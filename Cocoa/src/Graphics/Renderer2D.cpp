@@ -3,6 +3,7 @@
 #include "Graphics/TextureManager.hpp"
 #include "Graphics/MaterialManager.hpp"
 #include "Graphics/SpriteManager.hpp"
+#include "Graphics/FontAtlasManager.hpp"
 #include "Graphics/GraphicsDevice.hpp"
 
 #include <algorithm>
@@ -14,7 +15,8 @@ namespace Cocoa::Graphics
 		ShaderManager& shaderManager,
 		TextureManager& textureManager,
 		MaterialManager& materialManager,
-		SpriteManager& spriteManager
+		SpriteManager& spriteManager,
+		FontAtlasManager& fontAtlasManager
 	) :
 		m_drawSubmissions(),
 		m_renderStatistics(),
@@ -35,6 +37,13 @@ namespace Cocoa::Graphics
 			graphicsDevice,
 			materialManager,
 			shaderManager,
+			m_renderStatistics),
+		m_textBatch(
+			graphicsDevice,
+			fontAtlasManager,
+			materialManager,
+			shaderManager,
+			textureManager,
 			m_renderStatistics),
 		m_viewProjectionMatrix()
 	{
@@ -164,6 +173,29 @@ namespace Cocoa::Graphics
 		);
 	}
 
+	void Renderer2D::DrawText(
+		const FontHandle fontHandle,
+		const MaterialHandle materialHandle,
+		const std::string& text,
+		const Math::Matrix4f& modelMatrix,
+		const Math::Vector4f& color,
+		const SortLayer sortingLayer,
+		const int sortingOrder)
+	{
+		m_drawSubmissions.emplace_back(
+			sortingLayer,
+			sortingOrder,
+			BatchType::Text,
+			TextDrawSubmission {
+				fontHandle,
+				materialHandle,
+				text,
+				modelMatrix,
+				color
+			}
+		);
+	}
+
 	void Renderer2D::EndDraw()
 	{
 		if (m_drawSubmissions.empty())
@@ -252,6 +284,16 @@ namespace Cocoa::Graphics
 					lineData->Fade
 				);
 			}
+			else if (const auto* textData = std::get_if<TextDrawSubmission>(&drawSubmission.Data))
+			{
+				m_textBatch.Draw(
+					textData->Font,
+					textData->Material,
+					textData->Text,
+					textData->ModelMatrix,
+					textData->Color
+				);
+			}
 
 			if (i == m_drawSubmissions.size() - 1 ||
 				drawSubmission.Batch != m_drawSubmissions[sortedDrawSubmissions[i+1].Index].Batch)
@@ -266,6 +308,9 @@ namespace Cocoa::Graphics
 					break;
 				case BatchType::Line:
 					m_lineBatch.Flush(m_viewProjectionMatrix);
+					break;
+				case BatchType::Text:
+					m_textBatch.Flush(m_viewProjectionMatrix);
 					break;
 				}
 			}

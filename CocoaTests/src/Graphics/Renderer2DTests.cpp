@@ -3,6 +3,7 @@
 #include <Graphics/ShaderManager.hpp>
 #include <Graphics/TextureManager.hpp>
 #include <Graphics/MaterialManager.hpp>
+#include <Graphics/FontAtlasManager.hpp>
 #include <Graphics/RenderStatistics.hpp>
 #include <Graphics/TextureSpec.hpp>
 #include "Stubs/Graphics/StubGraphicsDevice.hpp"
@@ -38,13 +39,15 @@ namespace CocoaTests::Graphics
         Cocoa::Graphics::ShaderManager shaderManager(stubGraphicsDevice);
         Cocoa::Graphics::TextureManager textureManager(stubGraphicsDevice);
         Cocoa::Graphics::MaterialManager materialManager;
+        Cocoa::Graphics::FontAtlasManager fontAtlasManager;
 
         Cocoa::Graphics::Renderer2D sut(
             stubGraphicsDevice,
             shaderManager,
             textureManager,
             materialManager,
-            spriteManager
+            spriteManager,
+            fontAtlasManager
         );
 
         const auto shaderHandle = shaderManager.Load("test_shader", "", "");
@@ -152,13 +155,15 @@ namespace CocoaTests::Graphics
         Cocoa::Graphics::ShaderManager shaderManager(stubGraphicsDevice);
         Cocoa::Graphics::TextureManager textureManager(stubGraphicsDevice);
         Cocoa::Graphics::MaterialManager materialManager;
+        Cocoa::Graphics::FontAtlasManager fontAtlasManager;
 
         Cocoa::Graphics::Renderer2D sut(
             stubGraphicsDevice,
             shaderManager,
             textureManager,
             materialManager,
-            spriteManager
+            spriteManager,
+            fontAtlasManager
         );
 
         const auto shaderHandle = shaderManager.Load("test_shader", "", "");

@@ -10,5 +10,9 @@
   "line_default_shader": {
     "vertexPath": "shaders/line_default.vert",
     "fragmentPath": "shaders/line_default.frag"
+  },
+  "text_default_shader" : {
+    "vertexPath": "shaders/text_default.vert",
+    "fragmentPath": "shaders/text_default.frag"
   }
 }

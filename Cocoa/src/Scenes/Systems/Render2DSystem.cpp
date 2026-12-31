@@ -8,6 +8,7 @@
 #include "Scenes/Components/QuadComponent.hpp"
 #include "Scenes/Components/CircleComponent.hpp"
 #include "Scenes/Components/LineComponent.hpp"
+#include "Scenes/Components/TextComponent.hpp"
 #include "Math/Matrix4f.hpp"
 #include "Math/Vector4f.hpp"
 
@@ -160,6 +161,32 @@ namespace Cocoa::Scenes
 				lineComponent.Fade,
 				lineComponent.SortingLayer,
 				lineComponent.SortingOrder
+			);
+		}
+
+		View<TransformComponent, TextComponent> textView(world);
+		for (auto [transform, textComponent] : textView)
+		{
+			Math::Matrix4f modelMatrix{};
+			CalculateModelMatrix(
+				modelMatrix,
+				transform.Position,
+				transform.Rotation.Z,
+				transform.Scale
+			);
+
+			renderer.DrawText(
+				textComponent.Font,
+				textComponent.Material,
+				textComponent.Text,
+				modelMatrix,
+				Math::Vector4f(
+					textComponent.Color.R,
+					textComponent.Color.G,
+					textComponent.Color.B,
+					textComponent.Color.A),
+				textComponent.SortingLayer,
+				textComponent.SortingOrder
 			);
 		}
 	}
