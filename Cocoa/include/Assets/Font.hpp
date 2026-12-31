@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vector>
+#include <cstdint>
 #include <unordered_map>
 
 namespace Cocoa::Assets

@@ -13,5 +13,10 @@
     "shader": "line_default_shader",
     "blendMode": "alpha",
     "tint": [ 1.0, 1.0, 1.0, 1.0 ]
+  },
+  "text_default_material" : {
+    "shader": "text_default_shader",
+    "blendMode": "alpha",
+    "tint": [ 1.0, 1.0, 1.0, 1.0 ]
   }
 }
