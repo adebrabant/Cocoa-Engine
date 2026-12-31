@@ -105,6 +105,9 @@ namespace Cocoa::Graphics
             currentCursor += character.HorizontalCursorAdvancement;
         }
 
+        if (characterDrawCommands.empty())
+            return;
+
         m_drawCommands.emplace_back(
             material.Shader,
             material.Blend,

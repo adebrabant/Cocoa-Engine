@@ -583,4 +583,81 @@ namespace CocoaTests::Graphics
 
         EXPECT_EQ(2, renderStats.DrawCount);
     }
+
+    TEST(TextBatchTests, Flush_ShouldAdvanceCursorWithoutGeneratingVertices_WhenGivenSpace)
+    {
+        Stubs::StubGraphicsDevice graphicsDevice;
+        Cocoa::Graphics::FontAtlasManager fontManager;
+        Cocoa::Graphics::MaterialManager materialManager;
+        Cocoa::Graphics::ShaderManager shaderManager(graphicsDevice);
+        Cocoa::Graphics::TextureManager textureManager(graphicsDevice);
+        Cocoa::Graphics::RenderStatistics renderStats;
+        Cocoa::Graphics::TextBatch sut(
+            graphicsDevice,
+            fontManager,
+            materialManager,
+            shaderManager,
+            textureManager,
+            renderStats
+        );
+
+        const Cocoa::Graphics::ShaderHandle shaderHandle = shaderManager.Load(
+            "test_shader",
+            "vertex_source",
+            "fragment_source"
+        );
+
+        const Cocoa::Graphics::TextureSpec textureSpec
+        {
+            .Id = "test_texture",
+            .Width = 1,
+            .Height = 1
+        };
+
+        constexpr uint8_t pixelData[]{ 255, 255, 255, 255 };
+        const auto textureHandle = textureManager.Load(textureSpec, pixelData);
+
+        std::unordered_map<unsigned char, Cocoa::Graphics::Character> characters =
+        {
+            {
+                'a',
+                Cocoa::Graphics::Character
+                {
+                    .Texture = textureHandle,
+                    .Width = 26,
+                    .Height = 26,
+                    .HorizontalBearing = 2,
+                    .VerticalBearing = 2,
+                    .HorizontalCursorAdvancement = 28.0f
+                }
+            },
+            {
+                ' ',
+                Cocoa::Graphics::Character
+                {
+                    .Texture = { .Id = 0 },
+                    .HorizontalCursorAdvancement = 8.0f
+                }
+            }
+        };
+
+        const auto fontHandle = fontManager.Load("test_font_48", characters);
+        const auto materialHandle = materialManager.Load(
+            "test_material",
+            shaderHandle,
+            "alpha",
+            Cocoa::Core::Color{}
+        );
+
+        constexpr Cocoa::Math::Matrix4f identity = Cocoa::Math::Matrix4f::Identity();
+        constexpr Cocoa::Math::Vector4f color(0.5f, 0.5f, 0.5f, 1.0f);
+        const std::string input{"a a"};
+
+        sut.Draw(fontHandle, materialHandle, input, identity, color);
+        sut.Flush(identity);
+
+        EXPECT_EQ(1, renderStats.DrawCount);
+        EXPECT_EQ(8, renderStats.VertexCount);
+        EXPECT_EQ(12, renderStats.IndexCount);
+    }
 }

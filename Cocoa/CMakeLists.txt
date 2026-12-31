@@ -162,12 +162,12 @@ set(COCOA_RESOURCES
 
     resources/shaders/sprite_default.vert
     resources/shaders/sprite_default.frag
-    resources/shaders/circle_default.frag
     resources/shaders/circle_default.vert
+    resources/shaders/circle_default.frag
     resources/shaders/line_default.vert
-    resources/shaders/line_default.vert
+    resources/shaders/line_default.frag
     resources/shaders/text_default.vert
-    resources/shaders/text_default.vert
+    resources/shaders/text_default.frag
 
     resources/textures/default-01.png
 )
