@@ -78,7 +78,9 @@ namespace Cocoa::Graphics
     {
         const Material& material = m_materialManager.Get(materialHandle);
         const FontAtlas& font = m_fontAtlasManager.Get(fontHandle);
-
+        const Math::Vector4f tintedColor = color.ComponentWiseMultiply(
+            { material.Tint.R, material.Tint.G, material.Tint.B, material.Tint.A }
+        );
         std::vector<CharacterDrawCommand> characterDrawCommands{};
         float currentCursor{ 0.0f };
         for (const auto& letter : input)
@@ -92,7 +94,7 @@ namespace Cocoa::Graphics
                     character.Texture,
                     BuildVertices(
                         modelMatrix,
-                        color,
+                        tintedColor,
                         { xPosition, yPosition},
                         static_cast<float>(character.Width),
                         static_cast<float>(character.Height)
