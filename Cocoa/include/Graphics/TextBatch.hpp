@@ -4,6 +4,7 @@
 #include "Math/Vector2f.hpp"
 #include "Math/Vector4f.hpp"
 #include "Utilities/Memory.hpp"
+#include "Graphics/BlendMode.hpp"
 #include "Graphics/GraphicsHandles.hpp"
 #include <string>
 #include <vector>
@@ -32,6 +33,7 @@ namespace Cocoa::Graphics
             TextureManager& textureManager,
             RenderStatistics& renderStats
         );
+        ~TextBatch();
 
         void Draw(
             FontHandle fontHandle,
@@ -58,6 +60,7 @@ namespace Cocoa::Graphics
         struct TextDrawCommand
         {
             ShaderHandle Shader{};
+            BlendMode Blend{};
             std::vector<CharacterDrawCommand> CharacterDrawCommands{};
         };
         struct TextureSlots
@@ -70,6 +73,7 @@ namespace Cocoa::Graphics
         {
             ShaderHandle Shader;
             TextureSlots Textures;
+            BlendMode Blend;
             std::vector<TextVertex> Vertices;
         };
         void BuildBatch(const Math::Matrix4f& viewProjectionMatrix);
@@ -93,6 +97,6 @@ namespace Cocoa::Graphics
         Unique<VertexBuffer> m_vbo{nullptr};
         Unique<IndexBuffer> m_ibo{nullptr};
         std::vector<TextDrawCommand> m_drawCommands;
-        uint32_t m_maxTextCount;
+        uint32_t m_maxCharacterCount;
     };
 }

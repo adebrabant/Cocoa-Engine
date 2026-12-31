@@ -11,6 +11,8 @@
 #include "Graphics/MaterialManager.hpp"
 #include "Graphics/ShaderManager.hpp"
 #include "Graphics/FontAtlas.hpp"
+#include "Graphics/Shader.hpp"
+#include "Graphics/Texture2D.hpp"
 
 namespace Cocoa::Graphics
 {
@@ -29,10 +31,10 @@ namespace Cocoa::Graphics
         m_textureManager(textureManager),
         m_renderStats(renderStats),
         m_drawCommands(),
-        m_maxTextCount(15000)
+        m_maxCharacterCount(15000)
     {
-        const uint32_t maxVertices{ m_maxTextCount * 4 };
-        const uint32_t maxIndices{ m_maxTextCount * 6 };
+        const uint32_t maxVertices{ m_maxCharacterCount * 4 };
+        const uint32_t maxIndices{ m_maxCharacterCount * 6 };
         const auto textIndices = new uint32_t[maxIndices];
         uint32_t offset{ 0 };
         for (uint32_t i = 0; i < maxIndices; i += 6)
@@ -64,6 +66,8 @@ namespace Cocoa::Graphics
 
         delete[] textIndices;
     }
+
+    TextBatch::~TextBatch() = default;
 
     void TextBatch::Draw(
         const FontHandle fontHandle,
@@ -101,6 +105,7 @@ namespace Cocoa::Graphics
 
         m_drawCommands.emplace_back(
             material.Shader,
+            material.Blend,
             std::move(characterDrawCommands)
         );
     }
@@ -121,11 +126,64 @@ namespace Cocoa::Graphics
         uint32_t batchCounter{ 0 };
         BatchData batchData
         {
-            .Shader = m_drawCommands[0].Shader
+            .Shader = m_drawCommands[0].Shader,
+            .Blend = m_drawCommands[0].Blend,
         };
-        for (TextDrawCommand& command : m_drawCommands)
+        for (TextDrawCommand& textCommand : m_drawCommands)
         {
+            for (CharacterDrawCommand& characterCommand : textCommand.CharacterDrawCommands)
+            {
+                auto texSlotActiveEnd = batchData.Textures.Data.begin() + batchData.Textures.Count;
+                auto texSlotIterator = std::find_if(
+                    batchData.Textures.Data.begin(),
+                    texSlotActiveEnd,
+                    [&](const TextureHandle& textureHandle)
+                    {
+                        return textureHandle.Id == characterCommand.Texture.Id;
+                    }
+                );
 
+                if (textCommand.Shader.Id != batchData.Shader.Id ||
+                    textCommand.Blend != batchData.Blend ||
+                    (texSlotIterator == texSlotActiveEnd && batchData.Textures.Count == TextureSlots::MaxCount) ||
+                    batchCounter == m_maxCharacterCount)
+                {
+                    ExecuteBatch(batchData, viewProjectionMatrix);
+                    batchCounter = 0;
+                    batchData.Textures.Count = 0;
+                    batchData.Vertices.clear();
+                    texSlotActiveEnd = batchData.Textures.Data.begin();
+                    texSlotIterator = texSlotActiveEnd;
+                    batchData.Shader = textCommand.Shader;
+                    batchData.Blend = textCommand.Blend;
+                }
+
+                uint32_t currentTexSlotIndex;
+                if (texSlotIterator == texSlotActiveEnd)
+                {
+                    currentTexSlotIndex = batchData.Textures.Count;
+                    batchData.Textures.Data[batchData.Textures.Count] = characterCommand.Texture;
+                    batchData.Textures.Count++;
+                }
+                else
+                {
+                    currentTexSlotIndex = static_cast<uint32_t>(
+                        texSlotIterator - batchData.Textures.Data.begin()
+                    );
+                }
+
+                for (auto& vertex : characterCommand.Vertices)
+                {
+                    vertex.TexIndex = currentTexSlotIndex;
+                }
+
+                batchData.Vertices.insert(
+                    batchData.Vertices.end(),
+                    characterCommand.Vertices.begin(),
+                    characterCommand.Vertices.end()
+                );
+                batchCounter++;
+            }
         }
 
         if (!batchData.Vertices.empty())
@@ -137,7 +195,40 @@ namespace Cocoa::Graphics
 
     void TextBatch::ExecuteBatch(const BatchData& batchData, const Math::Matrix4f& viewProjectMatrix) const
     {
+        const Shader& shader = m_shaderManager.Get(batchData.Shader);
+        std::array<int, TextureSlots::MaxCount> samplerUnits{};
+        for (uint32_t i = 0; i < TextureSlots::MaxCount; ++i)
+        {
+            samplerUnits[i] = static_cast<int>(i);
+        }
 
+        m_graphicsDevice.SetBlendMode(batchData.Blend);
+        m_vbo->SetData(
+            batchData.Vertices.data(),
+            static_cast<uint32_t>(batchData.Vertices.size() * sizeof(TextVertex))
+        );
+        shader.Bind();
+        shader.SetMatrix4("u_ViewProjectionMatrix", viewProjectMatrix);
+        shader.SetIntArray(
+            "u_Textures",
+            samplerUnits.data(),
+            samplerUnits.size()
+        );
+
+        for (uint32_t i = 0; i < batchData.Textures.Count; ++i)
+        {
+            const Texture2D& texture = m_textureManager.Get(batchData.Textures.Data[i]);
+            texture.Bind(i);
+        }
+
+        const auto textCount = static_cast<uint32_t>(batchData.Vertices.size() / 4);
+        const uint32_t indexCount = textCount * 6;
+        m_graphicsDevice.DrawIndexed(*m_voa, indexCount);
+        shader.Unbind();
+
+        m_renderStats.VertexCount += textCount * 4;
+        m_renderStats.IndexCount += indexCount;
+        m_renderStats.DrawCount++;
     }
 
     std::array<TextBatch::TextVertex, 4> TextBatch::BuildVertices(
