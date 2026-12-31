@@ -16,6 +16,7 @@ namespace Cocoa::Assets
 {
 	AssetLoader::AssetLoader()
 	{
+		// setting image origins to match engines bottom-left origin
 		stbi_set_flip_vertically_on_load(true);
 		if (FT_Init_FreeType(&m_library) != 0)
 		{
@@ -193,25 +194,20 @@ namespace Cocoa::Assets
 			if (size > 0)
 			{
 				newGlyph.Data.resize(size);
-				if (face->glyph->bitmap.width != face->glyph->bitmap.pitch)
+				const auto lastRowOffset = size - face->glyph->bitmap.width;
+				for (auto i = 0; i < face->glyph->bitmap.rows; ++i)
 				{
-					for (auto i = 0; i < face->glyph->bitmap.rows; ++i)
-					{
-						// calculate the destination row offset without padding
-						const auto destinationOffset = i * face->glyph->bitmap.width;
-						// calculate the source row offset accounting for padding
-						const auto srcOffset = i * face->glyph->bitmap.pitch;
-						// copy the glyph row into tightly packed memory, excluding padding bytes
-						std::memcpy(
-							newGlyph.Data.data() + destinationOffset,
-							face->glyph->bitmap.buffer + srcOffset,
-							face->glyph->bitmap.width
-						);
-					}
-				}
-				else
-				{
-					std::memcpy(newGlyph.Data.data(), face->glyph->bitmap.buffer, size);
+					// calculate the destination row offset without padding
+					const auto destinationOffset = lastRowOffset - (i * face->glyph->bitmap.width);
+					// calculate the source row offset accounting for padding
+					const auto srcOffset = i * face->glyph->bitmap.pitch;
+					// copy the glyph row into tightly packed memory, excluding padding bytes
+					// and reversing the row order to match the engines bottom-left origin
+					std::memcpy(
+						newGlyph.Data.data() + destinationOffset,
+						face->glyph->bitmap.buffer + srcOffset,
+						face->glyph->bitmap.width
+					);
 				}
 			}
 
