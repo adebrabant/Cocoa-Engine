@@ -5,6 +5,7 @@
 #include <Graphics/TextureManager.hpp>
 #include <Graphics/MaterialManager.hpp>
 #include <Graphics/SpriteManager.hpp>
+#include <Graphics/FontAtlasManager.hpp>
 #include <Graphics/TextureSpec.hpp>
 #include <Core/Color.hpp>
 #include <Math/Matrix4f.hpp>
@@ -50,9 +51,10 @@ namespace CocoaBenchmarks
         Cocoa::Graphics::TextureManager m_textureManager{m_device};
         Cocoa::Graphics::MaterialManager m_materialManager;
         Cocoa::Graphics::SpriteManager m_spriteManager;
+        Cocoa::Graphics::FontAtlasManager m_fontAtlasManager;
         Cocoa::Graphics::Renderer2D m_renderer{
             m_device, m_shaderManager, m_textureManager,
-            m_materialManager, m_spriteManager
+            m_materialManager, m_spriteManager,m_fontAtlasManager
         };
 
         Cocoa::Graphics::ShaderHandle m_shader{};
