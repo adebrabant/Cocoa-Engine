@@ -584,7 +584,7 @@ namespace CocoaTests::Graphics
         EXPECT_EQ(2, renderStats.DrawCount);
     }
 
-    TEST(TextBatchTests, Flush_ShouldAdvanceCursorWithoutGeneratingVertices_WhenGivenSpace)
+    TEST(TextBatchTests, Flush_ShouldSkipGeometryGeneration_WhenGivenSpacesWithinText)
     {
         Stubs::StubGraphicsDevice graphicsDevice;
         Cocoa::Graphics::FontAtlasManager fontManager;
